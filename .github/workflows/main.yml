@@ -24,6 +24,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Check repository structure
         run: |
           if [ ! -f "package.json" ]; then
@@ -69,11 +72,12 @@ jobs:
       - name: Sync web assets
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Replace slow maven repo & build Debug APK
         run: |
+          find android -name "*.gradle" -o -name "*.kts" | xargs sed -i 's|https://repo\.maven\.apache\.org/maven2|https://repo1.maven.org/maven2|g'
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
